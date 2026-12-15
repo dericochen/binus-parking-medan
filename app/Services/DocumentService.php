@@ -372,11 +372,7 @@ final class DocumentService
                 $appId = (int) $app['id'];
                 $studentPdfs = [];
 
-                // 2a. Formulir Pengajuan Individual (ringkas, karena lampiran JPG/PDF akan digabungkan utuh di bawah)
-                $formPath = self::generateIndividualApplicationPdf($pdo, $appId, false);
-                $studentPdfs[] = $formPath;
-
-                // 2b. Bukti Pembayaran (wajib)
+                // 2a. Bukti Pembayaran (wajib)
                 if (empty($app['proof_file']) || empty($app['proof_mime'])) {
                     throw new RuntimeException("Bukti pembayaran untuk {$app['student_name']} ({$app['registration_number']}) tidak ditemukan.");
                 }
