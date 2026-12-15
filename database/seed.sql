@@ -25,8 +25,8 @@ INSERT IGNORE INTO letter_templates (
     'Sehubungan dengan adanya layanan parkir berlangganan khusus yang memiliki kepentingan di area Delipark Mall, bersama ini kami dari BINUS @Medan bermaksud mengajukan permohonan pembuatan kartu parkir berlangganan untuk periode {rentang_periode} sebanyak {jumlah_slot} ({jumlah_terbilang}) slot. Adapun data mahasiswa yang telah kami ajukan adalah sebagai berikut :',
     "1. Formulir Permohonan Pembuatan Kartu Parkir Berlangganan\n2. Bukti Pembayaran Permohonan Pembuatan Kartu Parkir Berlangganan\n3. Fotokopi KTP\n4. Fotokopi STNK kendaraan yang digunakan",
     'Demikian surat permohonan ini kami sampaikan. Atas perhatian dan kerjasamanya, kami ucapkan terima kasih.',
-    '[NAMA PENANDATANGAN - KONFIGURASI DI PENGATURAN]',
-    '[JABATAN PENANDATANGAN - KONFIGURASI DI PENGATURAN]',
+    'Heru Wijaya',
+    'Building Management Binus @Medan',
     '{seq}/{roman_month}/BM-MDN/{year}',
     1
 ),
@@ -39,8 +39,8 @@ INSERT IGNORE INTO letter_templates (
     'Sehubungan dengan adanya layanan parkir berlangganan bagi mahasiswa dan/atau free parkir bagi karyawan khusus yang memiliki kepentingan di area Delipark Mall, bersama ini kami dari BINUS @Medan bermaksud mengajukan permohonan perpanjangan parkir berlangganan untuk periode {rentang_periode} sebanyak {jumlah_slot} ({jumlah_terbilang}) slot. Adapun data mahasiswa yang telah kami ajukan adalah sebagai berikut :',
     "1. Formulir Permohonan Perpanjangan Parkir Berlangganan\n2. Bukti Transfer Pembayaran Perpanjangan Parkir Berlangganan",
     'Demikian surat permohonan ini kami sampaikan. Besar harapan kami agar permohonan ini dapat diproses dan disetujui. Atas perhatian dan kerjasamanya, kami ucapkan terima kasih.',
-    '[NAMA PENANDATANGAN - KONFIGURASI DI PENGATURAN]',
-    '[JABATAN PENANDATANGAN - KONFIGURASI DI PENGATURAN]',
+    'Heru Wijaya',
+    'Building Management Binus @Medan',
     '{seq}/{roman_month}/BM-MDN/{year}',
     1
 );

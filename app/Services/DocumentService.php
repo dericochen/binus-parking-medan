@@ -53,9 +53,9 @@ final class DocumentService
 
     /**
      * Membuat PDF formulir aplikasi individual untuk 1 pengajuan yang sudah APPROVED.
-     * Jika gagal, status APPROVED tetap dipertahankan dan doc_gen_status ditandai failed.
+     * Jika $includeAttachments = true, seluruh gambar (JPG/PNG) & PDF lampiran ikut dimasukkan ke dalam PDF.
      */
-    public static function generateIndividualApplicationPdf(PDO $pdo, int $applicationId): string
+    public static function generateIndividualApplicationPdf(PDO $pdo, int $applicationId, bool $includeAttachments = true): string
     {
         $app = Application::findByIdWithRelations($pdo, $applicationId);
         if (!$app) {
@@ -70,25 +70,80 @@ final class DocumentService
 
         try {
             $documents = Application::documents($pdo, $applicationId);
+            $embeddedImages = [];
+            $pdfAttachmentsToMerge = [];
+
+            if ($includeAttachments) {
+                $items = [];
+                if (!empty($app['proof_file']) && !empty($app['proof_mime'])) {
+                    $items[] = [
+                        'label' => 'Bukti Pembayaran',
+                        'path' => FileUpload::absolutePath('payment-proofs', $app['proof_file']),
+                        'mime' => $app['proof_mime'],
+                    ];
+                }
+                foreach ($documents as $doc) {
+                    $items[] = [
+                        'label' => 'Dokumen ' . strtoupper($doc['document_type']),
+                        'path' => FileUpload::absolutePath('student-documents', $doc['stored_filename']),
+                        'mime' => $doc['mime_type'],
+                    ];
+                }
+
+                foreach ($items as $item) {
+                    if (!is_file($item['path']) || !is_readable($item['path'])) {
+                        continue;
+                    }
+                    if ($item['mime'] === 'image/jpeg' || $item['mime'] === 'image/png') {
+                        $raw = file_get_contents($item['path']);
+                        if ($raw !== false) {
+                            $embeddedImages[] = [
+                                'label' => $item['label'],
+                                'dataUri' => 'data:' . $item['mime'] . ';base64,' . base64_encode($raw),
+                            ];
+                        }
+                    } elseif ($item['mime'] === 'application/pdf') {
+                        $pdfAttachmentsToMerge[] = $item['path'];
+                    }
+                }
+            }
+
             $templatePath = dirname(__DIR__, 2) . '/resources/templates/forms/application_form.php';
             $html = self::renderTemplate($templatePath, [
                 'app' => $app,
                 'documents' => $documents,
+                'embeddedImages' => $embeddedImages,
             ]);
 
-            $filename = 'form_' . preg_replace('/[^A-Za-z0-9_-]/', '_', $app['registration_number']) . '.pdf';
+            $filename = ($includeAttachments ? 'form_' : 'summary_')
+                . preg_replace('/[^A-Za-z0-9_-]/', '_', $app['registration_number']) . '.pdf';
             $outputPath = FileUpload::absolutePath('generated-letters', $filename);
-            self::renderHtmlToPdf($html, $outputPath);
 
-            $pdo->prepare(
-                "UPDATE applications SET doc_gen_status = 'generated', individual_pdf_path = ?, doc_gen_error = NULL WHERE id = ?"
-            )->execute([$filename, $applicationId]);
+            if (!empty($pdfAttachmentsToMerge)) {
+                $tempForm = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'form_' . bin2hex(random_bytes(6)) . '.pdf';
+                self::renderHtmlToPdf($html, $tempForm);
+                try {
+                    self::mergePdfs(array_merge([$tempForm], $pdfAttachmentsToMerge), $outputPath);
+                } finally {
+                    @unlink($tempForm);
+                }
+            } else {
+                self::renderHtmlToPdf($html, $outputPath);
+            }
+
+            if ($includeAttachments) {
+                $pdo->prepare(
+                    "UPDATE applications SET doc_gen_status = 'generated', individual_pdf_path = ?, doc_gen_error = NULL WHERE id = ?"
+                )->execute([$filename, $applicationId]);
+            }
 
             return $outputPath;
         } catch (Throwable $e) {
-            $pdo->prepare(
-                "UPDATE applications SET doc_gen_status = 'failed', doc_gen_error = ? WHERE id = ?"
-            )->execute([$e->getMessage(), $applicationId]);
+            if ($includeAttachments) {
+                $pdo->prepare(
+                    "UPDATE applications SET doc_gen_status = 'failed', doc_gen_error = ? WHERE id = ?"
+                )->execute([$e->getMessage(), $applicationId]);
+            }
             throw new RuntimeException('Gagal membuat PDF formulir mahasiswa: ' . $e->getMessage(), 0, $e);
         }
     }
@@ -317,13 +372,8 @@ final class DocumentService
                 $appId = (int) $app['id'];
                 $studentPdfs = [];
 
-                // 2a. Formulir Pengajuan Individual
-                $formPath = !empty($app['individual_pdf_path'])
-                    ? FileUpload::absolutePath('generated-letters', $app['individual_pdf_path'])
-                    : '';
-                if ($formPath === '' || !is_file($formPath)) {
-                    $formPath = self::generateIndividualApplicationPdf($pdo, $appId);
-                }
+                // 2a. Formulir Pengajuan Individual (ringkas, karena lampiran JPG/PDF akan digabungkan utuh di bawah)
+                $formPath = self::generateIndividualApplicationPdf($pdo, $appId, false);
                 $studentPdfs[] = $formPath;
 
                 // 2b. Bukti Pembayaran (wajib)

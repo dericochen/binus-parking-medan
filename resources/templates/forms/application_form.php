@@ -1,15 +1,18 @@
 <?php
 /** @var array $app */
 /** @var array $documents */
+/** @var array $embeddedImages */
 use App\Helpers\Response;
 use App\Helpers\Terbilang;
+
+$embeddedImages = $embeddedImages ?? [];
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <style>
-  @page { margin: 20mm 18mm; }
+  @page { margin: 18mm 18mm; }
   body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 10.5pt; color: #111827; line-height: 1.45; }
   .header { border-bottom: 2px solid #1E3A5F; padding-bottom: 10px; margin-bottom: 16px; }
   .header h1 { margin: 0; font-size: 14pt; color: #1E3A5F; }
@@ -21,6 +24,9 @@ use App\Helpers\Terbilang;
   table.info td.label { width: 34%; background: #F8FAFC; font-weight: bold; color: #334155; }
   h2 { font-size: 11pt; color: #1E3A5F; margin: 14px 0 6px; border-bottom: 1px solid #CBD5E1; padding-bottom: 3px; }
   .footer { margin-top: 22px; font-size: 9pt; color: #475569; border-top: 1px solid #CBD5E1; padding-top: 8px; }
+  .attachment-page { page-break-before: always; text-align: center; }
+  .attachment-title { font-size: 11pt; font-weight: bold; color: #1E3A5F; margin-bottom: 10px; text-align: left; border-bottom: 1px solid #CBD5E1; padding-bottom: 4px; }
+  .attachment-img { max-width: 100%; max-height: 235mm; border: 1px solid #CBD5E1; }
 </style>
 </head>
 <body>
@@ -61,11 +67,11 @@ use App\Helpers\Terbilang;
 
   <h2>4. Lampiran Dokumen Terdaftar</h2>
   <table class="info">
-    <tr><td class="label">Bukti Pembayaran</td><td>Terlampir (<?= Response::e($app['proof_mime'] ?? '-') ?>)</td></tr>
+    <tr><td class="label">Bukti Pembayaran</td><td>Terlampir pada halaman berikutnya</td></tr>
     <?php foreach ($documents as $doc): ?>
       <tr>
         <td class="label"><?= Response::e(strtoupper($doc['document_type'])) ?></td>
-        <td><?= Response::e($doc['original_filename']) ?></td>
+        <td>Terlampir pada halaman berikutnya</td>
       </tr>
     <?php endforeach; ?>
   </table>
@@ -73,5 +79,12 @@ use App\Helpers\Terbilang;
   <div class="footer">
     Dokumen ini dibuat secara otomatis oleh Sistem Parkir BINUS @Medan pada <?= Response::e(date('d/m/Y H:i')) ?> WIB.
   </div>
+
+  <?php foreach ($embeddedImages as $img): ?>
+    <div class="attachment-page">
+      <div class="attachment-title"><?= Response::e($img['label']) ?> — <?= Response::e($app['student_name']) ?> (<?= Response::e($app['student_nim']) ?>)</div>
+      <img class="attachment-img" src="<?= $img['dataUri'] ?>" alt="<?= Response::e($img['label']) ?>">
+    </div>
+  <?php endforeach; ?>
 </body>
 </html>

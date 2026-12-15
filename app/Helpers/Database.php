@@ -40,6 +40,13 @@ final class Database
                 if (is_file($base . 'seed.sql')) {
                     self::$pdo->exec((string) file_get_contents($base . 'seed.sql'));
                 }
+            } else {
+                // Sinkronkan penandatangan default dari Contoh Template Surat.docx jika masih placeholder
+                self::$pdo->exec(
+                    "UPDATE letter_templates
+                     SET signatory_name = 'Heru Wijaya', signatory_title = 'Building Management Binus @Medan'
+                     WHERE signatory_name LIKE '[NAMA PENANDATANGAN%'"
+                );
             }
         }
 
