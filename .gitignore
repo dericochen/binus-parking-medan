@@ -1,0 +1,16 @@
+/vendor/
+.env
+composer.phar
+/storage/payment-proofs/*
+!/storage/payment-proofs/.gitkeep
+/storage/student-documents/*
+!/storage/student-documents/.gitkeep
+/storage/generated-letters/*
+!/storage/generated-letters/.gitkeep
+/storage/print-batches/*
+!/storage/print-batches/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+
+.vercel
+.env*
