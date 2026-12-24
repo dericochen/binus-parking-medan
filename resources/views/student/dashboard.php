@@ -23,7 +23,9 @@ use App\Helpers\Terbilang;
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <a class="btn btn-primary" href="<?= Response::e(Response::url('student/apply/new')) ?>">Daftar Baru</a>
-      <a class="btn btn-secondary" href="<?= Response::e(Response::url('student/apply/renewal')) ?>">Perpanjangan</a>
+      <?php if (!empty($canRenew)): ?>
+        <a class="btn btn-secondary" href="<?= Response::e(Response::url('student/apply/renewal')) ?>">Perpanjangan</a>
+      <?php endif; ?>
     </div>
   </div>
 </div>

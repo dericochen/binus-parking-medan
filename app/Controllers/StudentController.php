@@ -27,6 +27,7 @@ final class StudentController
         $user = User::findById($pdo, $uid);
         $applications = Application::forStudent($pdo, $uid);
         $activeApp = $applications[0] ?? null;
+        $canRenew = Application::hasApprovedMembership($pdo, $uid);
 
         $notifStmt = $pdo->prepare('SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 5');
         $notifStmt->execute([$uid]);
@@ -41,6 +42,7 @@ final class StudentController
             'user' => $user,
             'applications' => $applications,
             'activeApp' => $activeApp,
+            'canRenew' => $canRenew,
             'notifications' => $notifications,
             'unreadCount' => $unreadCount,
         ], 'app');
@@ -94,6 +96,10 @@ final class StudentController
 
         $pdo = Database::connection();
         $uid = (int) Auth::id();
+        if ($appType === 'renewal' && !Application::hasApprovedMembership($pdo, $uid)) {
+            Response::flash('warning', 'Anda harus melakukan Pendaftaran Baru dan disetujui terlebih dahulu sebelum dapat mengajukan perpanjangan.');
+            Response::redirect('student/apply/new');
+        }
         $user = User::findById($pdo, $uid);
         $periods = Setting::allPeriods($pdo, true);
         $settings = Setting::allSettings($pdo);
@@ -123,6 +129,10 @@ final class StudentController
         $uid = (int) Auth::id();
 
         $appType = ($_POST['application_type'] ?? '') === 'renewal' ? 'renewal' : 'new_membership';
+        if ($appType === 'renewal' && !Application::hasApprovedMembership($pdo, $uid)) {
+            Response::flash('error', 'Perpanjangan tidak dapat dilakukan sebelum Pendaftaran Baru Anda disetujui.');
+            Response::redirect('student/apply/new');
+        }
         $periodId = (int) ($_POST['parking_period_id'] ?? 0);
         $phone = Validator::cleanString($_POST['phone'] ?? '', 30);
         $vehicleType = ($_POST['vehicle_type'] ?? '') === 'Mobil' ? 'Mobil' : (($_POST['vehicle_type'] ?? '') === 'Motor' ? 'Motor' : '');

@@ -46,6 +46,15 @@ final class Application
         return $row ?: null;
     }
 
+    public static function hasApprovedMembership(PDO $pdo, int $studentId): bool
+    {
+        $stmt = $pdo->prepare(
+            "SELECT COUNT(*) FROM applications WHERE student_id = ? AND status = 'APPROVED'"
+        );
+        $stmt->execute([$studentId]);
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
     public static function hasDuplicateActiveApplication(PDO $pdo, int $studentId, int $periodId, string $type): bool
     {
         $stmt = $pdo->prepare(
