@@ -11,7 +11,10 @@ use App\Helpers\Terbilang;
 ?>
 <section class="panel">
   <div class="panel-header">
-    <h2>Siap Cetak (Disetujui Individual)</h2>
+    <div>
+      <h2>Siap Cetak</h2>
+      <div class="small muted">Centang mahasiswa yang disetujui &rarr; Generate PDF &rarr; Cetak &amp; Konfirmasi.</div>
+    </div>
     <form method="GET" action="<?= Response::e(Response::url('support/print-center')) ?>" style="display:flex; gap:8px; flex-wrap:wrap;">
       <select name="type" class="form-control" style="width:auto;">
         <option value="">Semua Jenis</option>
