@@ -38,11 +38,6 @@ if ($app['status'] === 'REVISION_REQUIRED') {
     <div class="alert alert-success">
       <strong>Pengajuan Disetujui</strong> oleh <?= Response::e($app['approved_by_name'] ?: 'BINUS Support') ?>
       pada <?= !empty($app['approved_at']) ? Response::e(date('d/m/Y H:i', strtotime($app['approved_at']))) : '-' ?>.
-      <?php if (!empty($app['individual_pdf_path'])): ?>
-        <div style="margin-top: 10px;">
-          <a class="btn btn-sm btn-success" href="<?= Response::e(Response::url('documents/form/' . $app['id'])) ?>">Unduh Formulir Persetujuan (PDF)</a>
-        </div>
-      <?php endif; ?>
     </div>
   <?php elseif ($app['status'] === 'REJECTED'): ?>
     <div class="alert alert-error">

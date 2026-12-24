@@ -75,28 +75,6 @@ final class DocumentController
         $this->streamFile($path, $doc['mime_type'], $doc['original_filename'], true);
     }
 
-    public function downloadIndividualForm(int $appId): void
-    {
-        AuthMiddleware::requireAuth();
-        $pdo = Database::connection();
-        $app = Application::findByIdWithRelations($pdo, $appId);
-
-        if (!$app || (Auth::isRole('student') && (int) $app['student_id'] !== (int) Auth::id())) {
-            http_response_code(403);
-            echo 'Akses ditolak.';
-            exit;
-        }
-
-        if ($app['status'] !== 'APPROVED' || empty($app['individual_pdf_path'])) {
-            http_response_code(404);
-            echo 'Formulir PDF belum tersedia.';
-            exit;
-        }
-
-        $path = FileUpload::absolutePath('generated-letters', $app['individual_pdf_path']);
-        $this->streamFile($path, 'application/pdf', 'Formulir_' . $app['registration_number'] . '.pdf', isset($_GET['inline']));
-    }
-
     public function downloadBatchPdf(int $batchId): void
     {
         AuthMiddleware::requireRole('binus_support');

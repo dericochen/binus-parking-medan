@@ -85,19 +85,8 @@ use App\Helpers\Terbilang;
 
       <?php if ($app['status'] === 'APPROVED'): ?>
         <div class="alert alert-success">
-          <strong>Disetujui</strong> oleh <?= Response::e($app['approved_by_name'] ?: 'BINUS Support') ?>.<br>
-          Status PDF: <strong><?= Response::e($app['doc_gen_status']) ?></strong>
-          <?php if (!empty($app['doc_gen_error'])): ?>
-            <div class="small"><?= Response::e($app['doc_gen_error']) ?></div>
-          <?php endif; ?>
-          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-            <?php if (!empty($app['individual_pdf_path'])): ?>
-              <a class="btn btn-sm btn-secondary" target="_blank" href="<?= Response::e(Response::url('documents/form/' . $app['id'] . '?inline=1')) ?>">Lihat PDF</a>
-            <?php endif; ?>
-            <form method="POST" action="<?= Response::e(Response::url('support/applications/' . $app['id'] . '/retry-pdf')) ?>" data-loading="Membuat PDF...">
-              <?= Csrf::field() ?>
-              <button type="submit" class="btn btn-sm btn-primary">Buat Ulang PDF</button>
-            </form>
+          <strong>Disetujui</strong> oleh <?= Response::e($app['approved_by_name'] ?: 'BINUS Support') ?>.
+          <div style="margin-top:10px;">
             <a class="btn btn-sm btn-success" href="<?= Response::e(Response::url('support/print-center')) ?>">Ke Pusat Cetak</a>
           </div>
         </div>

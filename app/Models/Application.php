@@ -175,7 +175,7 @@ final class Application
             'approved' => (int) $pdo->query("SELECT COUNT(*) FROM applications WHERE status = 'APPROVED'")->fetchColumn(),
             'rejected' => (int) $pdo->query("SELECT COUNT(*) FROM applications WHERE status = 'REJECTED'")->fetchColumn(),
             'revision_required' => (int) $pdo->query("SELECT COUNT(*) FROM applications WHERE status = 'REVISION_REQUIRED'")->fetchColumn(),
-            'ready_to_print' => (int) $pdo->query("SELECT COUNT(*) FROM applications WHERE status = 'APPROVED' AND doc_gen_status = 'generated'")->fetchColumn(),
+            'ready_to_print' => (int) $pdo->query("SELECT COUNT(*) FROM applications WHERE status = 'APPROVED'")->fetchColumn(),
             'generated_batches' => (int) $pdo->query('SELECT COUNT(*) FROM print_batches')->fetchColumn(),
             'printed_batches' => (int) $pdo->query("SELECT COUNT(*) FROM print_batches WHERE print_status = 'PRINTED'")->fetchColumn(),
         ];

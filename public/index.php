@@ -97,8 +97,6 @@ elseif ($route === '/support/dashboard' && $method === 'GET') {
     (new SupportController())->rejectApplication((int) $m[1]);
 } elseif (preg_match('#^/support/applications/(\d+)/revision$#', $route, $m) && $method === 'POST') {
     (new SupportController())->requestRevision((int) $m[1]);
-} elseif (preg_match('#^/support/applications/(\d+)/retry-pdf$#', $route, $m) && $method === 'POST') {
-    (new SupportController())->retryDocumentGeneration((int) $m[1]);
 } elseif ($route === '/support/settings' && $method === 'GET') {
     (new SupportController())->settings();
 } elseif ($route === '/support/settings/general' && $method === 'POST') {
@@ -123,8 +121,6 @@ elseif (preg_match('#^/documents/payment/(\d+)$#', $route, $m) && $method === 'G
     (new DocumentController())->downloadPaymentProof((int) $m[1]);
 } elseif (preg_match('#^/documents/attachment/(\d+)$#', $route, $m) && $method === 'GET') {
     (new DocumentController())->downloadApplicationDoc((int) $m[1]);
-} elseif (preg_match('#^/documents/form/(\d+)$#', $route, $m) && $method === 'GET') {
-    (new DocumentController())->downloadIndividualForm((int) $m[1]);
 } elseif (preg_match('#^/documents/batch/(\d+)/pdf$#', $route, $m) && $method === 'GET') {
     (new DocumentController())->downloadBatchPdf((int) $m[1]);
 } elseif (preg_match('#^/documents/batch/(\d+)/zip$#', $route, $m) && $method === 'GET') {

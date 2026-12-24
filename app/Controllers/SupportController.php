@@ -184,7 +184,7 @@ final class SupportController
             $pdo->beginTransaction();
 
             $pdo->prepare(
-                "UPDATE applications SET status = 'APPROVED', approved_by = ?, approved_at = NOW(), doc_gen_status = 'pending' WHERE id = ?"
+                "UPDATE applications SET status = 'APPROVED', approved_by = ?, approved_at = NOW() WHERE id = ?"
             )->execute([$supportId, $id]);
 
             if (($app['payment_status'] ?? 'pending') === 'pending') {
@@ -214,13 +214,7 @@ final class SupportController
             Response::redirect('support/applications/' . $id);
         }
 
-        // Pembuatan PDF individual berjalan terpisah agar kegagalan PDF tidak membatalkan persetujuan
-        try {
-            DocumentService::generateIndividualApplicationPdf($pdo, $id);
-            Response::flash('success', 'Pengajuan disetujui dan formulir PDF berhasil disiapkan untuk Print Center.');
-        } catch (Throwable $e) {
-            Response::flash('warning', 'Pengajuan berhasil disetujui, namun pembuatan PDF gagal: ' . $e->getMessage() . ' (Gunakan tombol Buat Ulang PDF).');
-        }
+        Response::flash('success', 'Pengajuan disetujui dan siap diproses di Pusat Cetak.');
 
         Response::redirect('support/applications/' . $id);
     }
@@ -310,23 +304,6 @@ final class SupportController
                 $pdo->rollBack();
             }
             Response::flash('error', 'Gagal mengirim permintaan revisi.');
-        }
-
-        Response::redirect('support/applications/' . $id);
-    }
-
-    public function retryDocumentGeneration(int $id): void
-    {
-        AuthMiddleware::requireRole('binus_support');
-        AuthMiddleware::requireCsrf();
-        $pdo = Database::connection();
-
-        try {
-            DocumentService::generateIndividualApplicationPdf($pdo, $id);
-            AuditLog::record($pdo, Auth::id(), 'RETRY_DOC_GEN', 'application', $id, 'PDF formulir berhasil dibuat ulang.');
-            Response::flash('success', 'PDF formulir mahasiswa berhasil dibuat ulang.');
-        } catch (Throwable $e) {
-            Response::flash('error', $e->getMessage());
         }
 
         Response::redirect('support/applications/' . $id);

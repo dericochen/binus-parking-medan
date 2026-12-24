@@ -52,9 +52,7 @@ use App\Helpers\Terbilang;
         </div>
       </div>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <?php if ($st === 'APPROVED' && !empty($activeApp['individual_pdf_path'])): ?>
-          <a class="btn btn-sm btn-success" href="<?= Response::e(Response::url('documents/form/' . $activeApp['id'])) ?>">Unduh PDF</a>
-        <?php elseif ($st === 'REVISION_REQUIRED'): ?>
+        <?php if ($st === 'REVISION_REQUIRED'): ?>
           <a class="btn btn-sm btn-warning" href="<?= Response::e(Response::url('student/applications/' . $activeApp['id'])) ?>">Perbaiki &amp; Kirim Ulang</a>
         <?php endif; ?>
         <a class="btn btn-sm btn-secondary" href="<?= Response::e(Response::url('student/applications/' . $activeApp['id'])) ?>">Lihat Detail</a>
@@ -81,7 +79,7 @@ use App\Helpers\Terbilang;
         <div>
           <div style="font-weight:600; font-size:13.5px;"><?= Response::e(Response::statusLabel($st)) ?></div>
           <div class="small" style="opacity:.85;">
-            <?= $st === 'APPROVED' ? 'Formulir PDF siap' : ($st === 'REVISION_REQUIRED' ? 'Perlu perbaikan data' : ($st === 'REJECTED' ? 'Cek alasan di detail' : 'Menunggu keputusan')) ?>
+            <?= $st === 'APPROVED' ? 'Pengajuan disetujui' : ($st === 'REVISION_REQUIRED' ? 'Perlu perbaikan data' : ($st === 'REJECTED' ? 'Cek alasan di detail' : 'Menunggu keputusan')) ?>
           </div>
         </div>
       </div>

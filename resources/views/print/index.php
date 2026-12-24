@@ -59,7 +59,6 @@ use App\Helpers\Terbilang;
               <th>Jenis</th>
               <th>Periode</th>
               <th>Tgl Disetujui</th>
-              <th>Status PDF</th>
             </tr>
           </thead>
           <tbody>
@@ -77,11 +76,6 @@ use App\Helpers\Terbilang;
                 <td><?= Response::e(Response::typeLabel($app['application_type'])) ?></td>
                 <td><?= Response::e($app['period_name']) ?></td>
                 <td class="tabular small"><?= !empty($app['approved_at']) ? Response::e(date('d/m/Y', strtotime($app['approved_at']))) : '-' ?></td>
-                <td>
-                  <span class="badge <?= $app['doc_gen_status'] === 'generated' ? 'badge-success' : ($app['doc_gen_status'] === 'failed' ? 'badge-danger' : 'badge-warning') ?>">
-                    <?= Response::e($app['doc_gen_status']) ?>
-                  </span>
-                </td>
               </tr>
             <?php endforeach; ?>
           </tbody>
